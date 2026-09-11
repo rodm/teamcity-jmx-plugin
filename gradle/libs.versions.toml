@@ -8,7 +8,7 @@ teamcity-environments = { id = "io.github.rodm.teamcity-environments", version.r
 sonarqube = { id = "org.sonarqube", version = "7.5.0.8588" }
 
 [libraries]
-junit-bom = { module = "org.junit:junit-bom", version = "6.1.0" }
+junit-bom = { module = "org.junit:junit-bom", version = "6.1.3" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 mockito = { module = "org.mockito:mockito-core", version = "5.23.0" }
