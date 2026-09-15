@@ -69,9 +69,9 @@ public abstract class PluginStateStore extends BuildServerAdapter {
             return;
         }
         try {
-            SAXBuilder builder = new SAXBuilder();
-            Document document = builder.build(new FileReader(stateFile));
-            Element root = document.getRootElement();
+            var builder = new SAXBuilder();
+            var document = builder.build(new FileReader(stateFile));
+            var root = document.getRootElement();
             if (root != null) {
                 readExternal(root);
             }
@@ -83,9 +83,9 @@ public abstract class PluginStateStore extends BuildServerAdapter {
 
     protected void saveState() {
         try {
-            Element root = new Element("root");
+            var root = new Element("root");
             writeExternal(root);
-            XMLOutputter xmlWriter = new XMLOutputter(Format.getPrettyFormat());
+            var xmlWriter = new XMLOutputter(Format.getPrettyFormat());
             xmlWriter.output(root, new FileWriter(stateFile));
         }
         catch (Exception e) {

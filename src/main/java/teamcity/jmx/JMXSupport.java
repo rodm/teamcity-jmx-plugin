@@ -166,7 +166,7 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
     private void writeAgents(@NotNull Element root) {
         final var agents = new Element("agents");
         for (Integer agentId : agentMBeans.keySet()) {
-            final Element agent = new Element("agent");
+            final var agent = new Element("agent");
             agent.setAttribute("id", Integer.toString(agentId));
             statisticsListener.getAgentBuildStatistics(agentId).writeExternal(agent);
             agents.addContent(agent);
@@ -208,7 +208,7 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
         for (Object object : agents.getChildren("agent")) {
             var agent = (Element) object;
             var agentId = Integer.parseInt(agent.getAttributeValue("id", "0"));
-            BuildStatistics buildStatistics = statisticsListener.getAgentBuildStatistics(agentId);
+            var buildStatistics = statisticsListener.getAgentBuildStatistics(agentId);
             buildStatistics.readExternal(agent);
         }
     }
@@ -356,7 +356,7 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
         var mBeanServer = getMBeanServer();
         var jmxName = buildJMXName(domain, name);
         try {
-            ObjectName objectName = new ObjectName(jmxName);
+            var objectName = new ObjectName(jmxName);
             if (mBeanServer.isRegistered(objectName)) {
                 mBeanServer.unregisterMBean(objectName);
             } else {

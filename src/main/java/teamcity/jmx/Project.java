@@ -24,19 +24,19 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class Project implements ProjectMBean {
 
-    private SProject serverProject;
-
     private String name;
 
-    private AtomicInteger successfulBuildTypes = new AtomicInteger();
+    private final SProject serverProject;
 
-    private AtomicInteger failedBuildTypes = new AtomicInteger();
+    private final AtomicInteger successfulBuildTypes = new AtomicInteger();
 
-    private AtomicInteger pausedBuildTypes = new AtomicInteger();
+    private final AtomicInteger failedBuildTypes = new AtomicInteger();
+
+    private final AtomicInteger pausedBuildTypes = new AtomicInteger();
 
     public Project(final SProject project) {
-        this.serverProject = project;
         this.name = project.getFullName();
+        this.serverProject = project;
         update();
     }
 
@@ -84,11 +84,11 @@ public class Project implements ProjectMBean {
     }
 
     public void update() {
-        int successCount = 0;
-        int failedCount = 0;
-        int pausedCount = 0;
-        List<SBuildType> buildTypes = serverProject.getOwnBuildTypes();
-        for (SBuildType buildType : buildTypes) {
+        var successCount = 0;
+        var failedCount = 0;
+        var pausedCount = 0;
+        var buildTypes = serverProject.getOwnBuildTypes();
+        for (var buildType : buildTypes) {
             if (buildType.isPaused()) {
                 pausedCount++;
             } else {

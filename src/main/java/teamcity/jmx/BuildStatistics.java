@@ -16,28 +16,25 @@
 
 package teamcity.jmx;
 
-import jetbrains.buildServer.messages.Status;
 import jetbrains.buildServer.serverSide.SBuildServer;
-import jetbrains.buildServer.serverSide.SFinishedBuild;
 import jetbrains.buildServer.serverSide.SRunningBuild;
 import org.jdom.Element;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class BuildStatistics implements BuildStatisticsMBean {
 
     private LocalDate date = LocalDate.now();
-    private AtomicLong buildsStarted = new AtomicLong();
-    private AtomicLong buildsFinished = new AtomicLong();
-    private AtomicLong buildsInterrupted = new AtomicLong();
-    private AtomicLong successfulBuilds = new AtomicLong();
-    private AtomicLong failedBuilds = new AtomicLong();
-    private AtomicLong queueTime = new AtomicLong();
-    private AtomicLong buildTime = new AtomicLong();
+    private final AtomicLong buildsStarted = new AtomicLong();
+    private final AtomicLong buildsFinished = new AtomicLong();
+    private final AtomicLong buildsInterrupted = new AtomicLong();
+    private final AtomicLong successfulBuilds = new AtomicLong();
+    private final AtomicLong failedBuilds = new AtomicLong();
+    private final AtomicLong queueTime = new AtomicLong();
+    private final AtomicLong buildTime = new AtomicLong();
 
     @Override
     public long getBuildsStarted() {
@@ -80,7 +77,7 @@ public class BuildStatistics implements BuildStatisticsMBean {
 
     void buildFinished(@NotNull SRunningBuild build, @NotNull SBuildServer server) {
         buildsFinished.incrementAndGet();
-        Status status = build.getBuildStatus();
+        var status = build.getBuildStatus();
         if (status.isSuccessful()) {
             successfulBuilds.incrementAndGet();
         }
@@ -96,18 +93,18 @@ public class BuildStatistics implements BuildStatisticsMBean {
     }
 
     private void recordTimes(@NotNull SRunningBuild build, @NotNull SBuildServer server) {
-        SFinishedBuild finishedBuild = server.getHistory().findEntry(build.getBuildId());
+        var finishedBuild = server.getHistory().findEntry(build.getBuildId());
         if (finishedBuild != null) {
-            Date queuedDate = finishedBuild.getQueuedDate();
-            Date startDate = finishedBuild.getStartDate();
-            Date finishDate = finishedBuild.getFinishDate();
+            var queuedDate = finishedBuild.getQueuedDate();
+            var startDate = finishedBuild.getStartDate();
+            var finishDate = finishedBuild.getFinishDate();
             queueTime.getAndAdd((startDate.getTime() - queuedDate.getTime()) / 1000);
             buildTime.getAndAdd((finishDate.getTime() - startDate.getTime()) / 1000);
         }
     }
 
     void writeExternal(@NotNull Element parent) {
-        final Element statistics = new Element("build-statistics");
+        final var statistics = new Element("build-statistics");
         statistics.setAttribute("date", date.format(DateTimeFormatter.ISO_LOCAL_DATE));
         statistics.setAttribute("started", Long.toString(getBuildsStarted()));
         statistics.setAttribute("finished", Long.toString(getBuildsFinished()));
@@ -120,9 +117,9 @@ public class BuildStatistics implements BuildStatisticsMBean {
     }
 
     void readExternal(@NotNull Element parent) {
-        Element statistics = parent.getChild("build-statistics");
+        final var statistics = parent.getChild("build-statistics");
         if (statistics != null) {
-            LocalDate savedDate = getDate(statistics);
+            var savedDate = getDate(statistics);
             if (savedDate != null && savedDate.equals(date)) {
                 buildsStarted.set(getValue(statistics, "started"));
                 buildsFinished.set(getValue(statistics, "finished"));
@@ -136,7 +133,7 @@ public class BuildStatistics implements BuildStatisticsMBean {
     }
 
     private LocalDate getDate(@NotNull Element element) {
-        String value = element.getAttributeValue("date");
+        var value = element.getAttributeValue("date");
         if (value != null) {
             return LocalDate.parse(value, DateTimeFormatter.ISO_LOCAL_DATE);
         }
@@ -144,7 +141,7 @@ public class BuildStatistics implements BuildStatisticsMBean {
     }
 
     private long getValue(@NotNull Element element, String attributeName) {
-        String value = element.getAttributeValue(attributeName, "0");
+        var value = element.getAttributeValue(attributeName, "0");
         return Long.parseLong(value);
     }
 
