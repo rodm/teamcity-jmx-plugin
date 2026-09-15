@@ -16,10 +16,8 @@
 
 package teamcity.jmx;
 
-import jetbrains.buildServer.serverSide.SBuildType;
 import jetbrains.buildServer.serverSide.SProject;
 
-import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class Project implements ProjectMBean {
