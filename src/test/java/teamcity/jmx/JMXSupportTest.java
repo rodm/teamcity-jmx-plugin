@@ -20,7 +20,9 @@ import jetbrains.buildServer.serverSide.BuildAgentManager;
 import jetbrains.buildServer.serverSide.ProjectManager;
 import jetbrains.buildServer.serverSide.SBuildAgent;
 import jetbrains.buildServer.serverSide.SBuildServer;
+import jetbrains.buildServer.serverSide.SProject;
 import jetbrains.buildServer.serverSide.ServerPaths;
+import jetbrains.buildServer.users.SUser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -131,5 +133,42 @@ class JMXSupportTest {
         plugin.agentRemoved(agent);
 
         verify(mbeanServer).unregisterMBean(name);
+    }
+
+    @Test
+    void onProjectCreated() throws Exception {
+        String projectName = "Test Project";
+        var projectMBeanName = new ObjectName(JMX_DOMAIN + ":type=Project,name=" + ObjectName.quote(projectName));
+        var projectStatsMBeanName = new ObjectName(JMX_DOMAIN + ":type=Project,name=" + ObjectName.quote(projectName) + ",stats=BuildStatistics");
+        var project = mock(SProject.class);
+        when(project.getFullName()).thenReturn(projectName);
+        var projectManager = mock(ProjectManager.class);
+        when(projectManager.findProjectById("projectId")).thenReturn(project);
+        when(server.getProjectManager()).thenReturn(projectManager);
+
+        plugin.projectCreated("projectId", mock(SUser.class));
+
+        verify(mbeanServer).registerMBean(any(Project.class), eq(projectMBeanName));
+        verify(mbeanServer).registerMBean(any(BuildStatistics.class), eq(projectStatsMBeanName));
+    }
+
+    @Test
+    void onProjectRemoved() throws Exception {
+        String projectName = "Test Project";
+        var projectMBeanName = new ObjectName(JMX_DOMAIN + ":type=Project,name=" + ObjectName.quote(projectName));
+        var projectStatsMBeanName = new ObjectName(JMX_DOMAIN + ":type=Project,name=" + ObjectName.quote(projectName) + ",stats=BuildStatistics");
+        var project = mock(SProject.class);
+        when(project.getProjectId()).thenReturn("projectId");
+        when(project.getFullName()).thenReturn(projectName);
+        var projectManager = mock(ProjectManager.class);
+        when(projectManager.findProjectById("projectId")).thenReturn(project);
+        when(server.getProjectManager()).thenReturn(projectManager);
+        plugin.projectCreated("projectId", mock(SUser.class));
+        when(mbeanServer.isRegistered(any(ObjectName.class))).thenReturn(true);
+
+        plugin.projectRemoved(project);
+
+        verify(mbeanServer).unregisterMBean(eq(projectMBeanName));
+        verify(mbeanServer).unregisterMBean(eq(projectStatsMBeanName));
     }
 }
