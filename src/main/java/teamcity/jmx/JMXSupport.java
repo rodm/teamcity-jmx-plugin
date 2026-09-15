@@ -16,8 +16,6 @@
 
 package teamcity.jmx;
 
-import jetbrains.buildServer.serverSide.BuildAgentManager;
-import jetbrains.buildServer.serverSide.ProjectManager;
 import jetbrains.buildServer.serverSide.SBuildAgent;
 import jetbrains.buildServer.serverSide.SBuildServer;
 import jetbrains.buildServer.serverSide.SBuildType;
@@ -81,11 +79,11 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
 
         buildServerMBean = new BuildServer(this, buildServer);
         registerMBean(JMX_DOMAIN, BUILD_SERVER_NAME, buildServerMBean);
-        BuildStatistics serverBuildStatistics = statisticsListener.getServerBuildStatistics();
+        var serverBuildStatistics = statisticsListener.getServerBuildStatistics();
         registerMBean(JMX_DOMAIN, BUILD_SERVER_NAME + BUILD_STATISTICS_NAME, serverBuildStatistics);
         super.serverStartup();
 
-        BuildAgentManager agentManager = buildServer.getBuildAgentManager();
+        var agentManager = buildServer.getBuildAgentManager();
         agentManager.getRegisteredAgents(true).forEach(agent -> agentRegistered(agent, -1));
         agentManager.getUnregisteredAgents().forEach(agent -> agentRegistered(agent, -1));
 
@@ -124,7 +122,7 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
     @Override
     public void run() {
         LOGGER.info("Resetting build statistics");
-        LocalDate now = LocalDate.now();
+        var now = LocalDate.now();
         if (!date.equals(now)) {
             date = now;
             statisticsListener.reset();
@@ -133,8 +131,8 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
     }
 
     private void scheduleCounterReset() {
-        LocalDateTime startOfNextDay = LocalDateTime.of(LocalDate.now().plusDays(1), LocalTime.MIDNIGHT);
-        Duration durationUntilMidnight = Duration.between(LocalDateTime.now(), startOfNextDay);
+        var startOfNextDay = LocalDateTime.of(LocalDate.now().plusDays(1), LocalTime.MIDNIGHT);
+        var durationUntilMidnight = Duration.between(LocalDateTime.now(), startOfNextDay);
         executor.schedule(this, durationUntilMidnight.getSeconds() + 5, TimeUnit.SECONDS);
     }
 
@@ -158,7 +156,7 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
     }
 
     private void writeServer(@NotNull Element root) {
-        final Element server = new Element("server");
+        final var server = new Element("server");
         server.setAttribute("cleanup-starttime", Long.toString(buildServerMBean.getCleanupStartTime()));
         server.setAttribute("cleanup-duration", Long.toString(buildServerMBean.getCleanupDuration()));
         root.addContent(server);
@@ -166,7 +164,7 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
     }
 
     private void writeAgents(@NotNull Element root) {
-        final Element agents = new Element("agents");
+        final var agents = new Element("agents");
         for (Integer agentId : agentMBeans.keySet()) {
             final Element agent = new Element("agent");
             agent.setAttribute("id", Integer.toString(agentId));
@@ -177,9 +175,9 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
     }
 
     private void writeProjects(@NotNull Element root) {
-        final Element projects = new Element("projects");
+        final var projects = new Element("projects");
         for (String projectId : projectMBeans.keySet()) {
-            final Element project = new Element("project");
+            final var project = new Element("project");
             project.setAttribute("id", projectId);
             statisticsListener.getProjectBuildStatistics(projectId).writeExternal(project);
             projects.addContent(project);
@@ -195,10 +193,10 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
     }
 
     private void readServer(@NotNull Element root) {
-        Element server = root.getChild("server");
+        var server = root.getChild("server");
         if (server != null) {
-            String cleanupStartTime = server.getAttributeValue("cleanup-starttime", "0");
-            String cleanupDuration = server.getAttributeValue("cleanup-duration", "0");
+            var cleanupStartTime = server.getAttributeValue("cleanup-starttime", "0");
+            var cleanupDuration = server.getAttributeValue("cleanup-duration", "0");
             buildServerMBean.setCleanupStartTime(Long.parseLong(cleanupStartTime));
             buildServerMBean.setCleanupDuration(Long.parseLong(cleanupDuration));
             statisticsListener.getServerBuildStatistics().readExternal(server);
@@ -206,30 +204,30 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
     }
 
     private void readAgents(@NotNull Element root) {
-        Element agents = root.getChild("agents");
+        var agents = root.getChild("agents");
         for (Object object : agents.getChildren("agent")) {
-            Element agent = (Element) object;
-            int agentId = Integer.parseInt(agent.getAttributeValue("id", "0"));
+            var agent = (Element) object;
+            var agentId = Integer.parseInt(agent.getAttributeValue("id", "0"));
             BuildStatistics buildStatistics = statisticsListener.getAgentBuildStatistics(agentId);
             buildStatistics.readExternal(agent);
         }
     }
 
     private void readProjects(@NotNull Element root) {
-        Element projects = root.getChild("projects");
+        var projects = root.getChild("projects");
         for (Object object : projects.getChildren("project")) {
-            Element project = (Element) object;
-            String projectId = project.getAttributeValue("id");
-            BuildStatistics buildStatistics = statisticsListener.getProjectBuildStatistics(projectId);
+            var project = (Element) object;
+            var projectId = project.getAttributeValue("id");
+            var buildStatistics = statisticsListener.getProjectBuildStatistics(projectId);
             buildStatistics.readExternal(project);
         }
     }
 
     @Override
     public void agentRegistered(@NotNull SBuildAgent agent, long currentlyRunningBuildId) {
-        int agentId = agent.getId();
-        Agent agentMBean = agentMBeans.computeIfAbsent(agentId, key -> new Agent(agent, buildServer.getBuildAgentManager()));
-        BuildStatisticsMBean agentBuildStatistics = statisticsListener.getAgentBuildStatistics(agentId);
+        var agentId = agent.getId();
+        var agentMBean = agentMBeans.computeIfAbsent(agentId, key -> new Agent(agent, buildServer.getBuildAgentManager()));
+        var agentBuildStatistics = statisticsListener.getAgentBuildStatistics(agentId);
         registerMBean(JMX_DOMAIN, createAgentTypeName(agent.getName()), agentMBean);
         registerMBean(JMX_DOMAIN, createAgentBuildStatisticsName(agent.getName()), agentBuildStatistics);
         if (!agentMBean.getName().equals(agent.getName())) {
@@ -253,12 +251,12 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
     }
 
     private void projectCreated(String projectId) {
-        ProjectManager projectManager = buildServer.getProjectManager();
-        SProject project = projectManager.findProjectById(projectId);
+        var projectManager = buildServer.getProjectManager();
+        var project = projectManager.findProjectById(projectId);
         if (project != null && !project.isRootProject()) {
-            Project projectMBean = new Project(project);
+            var projectMBean = new Project(project);
             projectMBeans.put(projectId, projectMBean);
-            BuildStatistics buildStatisticsMBean = statisticsListener.getProjectBuildStatistics(projectId);
+            var buildStatisticsMBean = statisticsListener.getProjectBuildStatistics(projectId);
             registerMBean(JMX_DOMAIN, createProjectTypeName(project.getFullName()), projectMBean);
             registerMBean(JMX_DOMAIN, createProjectBuildStatisticsName(project.getFullName()), buildStatisticsMBean);
         }
@@ -266,8 +264,8 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
 
     @Override
     public void projectRemoved(@NotNull SProject project) {
-        String projectId = project.getProjectId();
-        Project projectMBean = projectMBeans.get(projectId);
+        var projectId = project.getProjectId();
+        var projectMBean = projectMBeans.get(projectId);
         if (projectMBean != null) {
             unregisterMBean(JMX_DOMAIN, createProjectBuildStatisticsName(projectMBean.getName()));
             unregisterMBean(JMX_DOMAIN, createProjectTypeName(projectMBean.getName()));
@@ -278,9 +276,9 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
 
     @Override
     public void projectPersisted(@NotNull String projectId) {
-        Project projectMBean = projectMBeans.get(projectId);
-        BuildStatistics buildStatisticsMBean = statisticsListener.getProjectBuildStatistics(projectId);
-        SProject project = buildServer.getProjectManager().findProjectById(projectId);
+        var projectMBean = projectMBeans.get(projectId);
+        var buildStatisticsMBean = statisticsListener.getProjectBuildStatistics(projectId);
+        var project = buildServer.getProjectManager().findProjectById(projectId);
         if (project != null && projectMBean != null && !project.getFullName().equals(projectMBean.getName())) {
             registerMBean(JMX_DOMAIN, createProjectTypeName(project.getFullName()), projectMBean);
             registerMBean(JMX_DOMAIN, createProjectBuildStatisticsName(project.getFullName()), buildStatisticsMBean);
@@ -311,12 +309,12 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
     }
 
     private void updateProject(String projectId) {
-        Project project = lookupOrCreateProject(projectId);
+        var project = lookupOrCreateProject(projectId);
         project.update();
     }
 
     private Project lookupOrCreateProject(String projectId) {
-        Project project = projectMBeans.get(projectId);
+        var project = projectMBeans.get(projectId);
         if (project == null) {
             projectCreated(projectId);
         }
@@ -340,11 +338,10 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
     }
 
     private void registerMBean(String domain, String name, Object mbean) {
-        MBeanServer mBeanServer = getMBeanServer();
-
-        String jmxName = domain + ":" + name;
+        var mBeanServer = getMBeanServer();
+        var jmxName = buildJMXName(domain, name);
         try {
-            ObjectName objectName = new ObjectName(jmxName);
+            var objectName = new ObjectName(jmxName);
             if (!mBeanServer.isRegistered(objectName)) {
                 mBeanServer.registerMBean(mbean, objectName);
             } else {
@@ -356,9 +353,8 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
     }
 
     private void unregisterMBean(String domain, String name) {
-        MBeanServer mBeanServer = getMBeanServer();
-
-        String jmxName = domain + ":" + name;
+        var mBeanServer = getMBeanServer();
+        var jmxName = buildJMXName(domain, name);
         try {
             ObjectName objectName = new ObjectName(jmxName);
             if (mBeanServer.isRegistered(objectName)) {
@@ -369,6 +365,11 @@ public class JMXSupport extends PluginStateStore implements StateSaver, Runnable
         } catch (Exception e) {
             LOGGER.error("Failed to unregister MBean: " + jmxName, e);
         }
+    }
+
+    @NotNull
+    private static String buildJMXName(String domain, String name) {
+        return domain + ":" + name;
     }
 
     MBeanServer getMBeanServer() {
