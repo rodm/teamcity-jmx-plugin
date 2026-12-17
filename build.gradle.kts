@@ -74,8 +74,8 @@ teamcity {
             serverOptions (serverDebugOptions)
         }
 
-        register("teamcity2026.2") {
-            version = "2026.2"
+        register("teamcity2026.3") {
+            version = "2026.3"
             javaHome = java21Home
             serverOptions (serverDebugOptions)
         }
