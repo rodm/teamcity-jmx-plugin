@@ -5,7 +5,7 @@ teamcity = "1.5.6"
 [plugins]
 teamcity-server = { id = "io.github.rodm.teamcity-server", version.ref = "teamcity" }
 teamcity-environments = { id = "io.github.rodm.teamcity-environments", version.ref = "teamcity" }
-sonarqube = { id = "org.sonarqube", version = "7.5.0.8588" }
+sonarqube = { id = "org.sonarqube", version = "7.6.0.18749" }
 
 [libraries]
 junit-bom = { module = "org.junit:junit-bom", version = "6.1.3" }
