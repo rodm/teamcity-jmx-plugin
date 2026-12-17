@@ -118,7 +118,7 @@ class JMXSupportTest {
         when(agent.getName()).thenReturn(AGENT_NAME);
         when(mbeanServer.isRegistered(any(ObjectName.class))).thenReturn(true);
 
-        plugin.agentUnregistered(agent);
+        plugin.agentUnregistered(agent, "test");
 
         verify(mbeanServer, never()).unregisterMBean(name);
     }
@@ -168,7 +168,7 @@ class JMXSupportTest {
 
         plugin.projectRemoved(project);
 
-        verify(mbeanServer).unregisterMBean(eq(projectMBeanName));
-        verify(mbeanServer).unregisterMBean(eq(projectStatsMBeanName));
+        verify(mbeanServer).unregisterMBean(projectMBeanName);
+        verify(mbeanServer).unregisterMBean(projectStatsMBeanName);
     }
 }
