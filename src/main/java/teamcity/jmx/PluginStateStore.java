@@ -31,11 +31,15 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 
+import static java.lang.String.format;
 import static jetbrains.buildServer.log.Loggers.SERVER_CATEGORY;
 
 public abstract class PluginStateStore extends BuildServerAdapter {
 
     private static final Logger LOGGER = Logger.getLogger(SERVER_CATEGORY + "." + PluginStateStore.class.getSimpleName());
+
+    private static final String READ_FAIL = "Failed to read \"%s\" plugin state from the \"%s\" file: %s";
+    private static final String WRITE_FAIL = "Failed to write \"%s\" plugin state to the \"%s\" file: %s";
 
     private final File stateFile;
 
@@ -62,7 +66,7 @@ public abstract class PluginStateStore extends BuildServerAdapter {
 
     protected void loadState() {
         if (Files.notExists(stateFile.toPath())) {
-            LOGGER.warn("Plugin state file for \"" + getPluginName() + "\" does not exist");
+            LOGGER.warn(format("Plugin state file for \"%s\" does not exist", getPluginName()));
             return;
         }
         try (var reader = Files.newBufferedReader(stateFile.toPath())) {
@@ -74,7 +78,7 @@ public abstract class PluginStateStore extends BuildServerAdapter {
             }
         }
         catch (Exception e) {
-            LOGGER.error("Failed to read \"" + getPluginName() + "\" plugin state from the \"" + stateFile.getAbsolutePath() + "\" file: " + e, e);
+            LOGGER.error(format(READ_FAIL, getPluginName(), stateFile.getAbsolutePath(), e.getMessage()), e);
         }
     }
 
@@ -86,7 +90,7 @@ public abstract class PluginStateStore extends BuildServerAdapter {
             xmlWriter.output(root, writer);
         }
         catch (Exception e) {
-            LOGGER.error("Failed to write \"" + getPluginName() + "\" plugin state to the \"" + stateFile.getAbsolutePath() + "\" file: " + e, e);
+            LOGGER.error(format(WRITE_FAIL, getPluginName(), stateFile.getAbsolutePath(), e.getMessage()), e);
         }
     }
 
