@@ -14,12 +14,16 @@ base {
     archivesName = "jmx-support"
 }
 
+val mockito = configurations.create("mockito")
+
 dependencies {
     testImplementation (platform(libs.junit.bom))
     testImplementation (libs.junit.jupiter)
     testImplementation (libs.mockito)
 
     testRuntimeOnly (libs.junit.launcher)
+
+    mockito (libs.mockito) { isTransitive = false }
 }
 
 java {
@@ -32,6 +36,7 @@ tasks {
     test {
         useJUnitPlatform()
         finalizedBy (jacocoTestReport)
+        jvmArgs ("-javaagent:${mockito.asPath}")
     }
 
     jacocoTestReport {
