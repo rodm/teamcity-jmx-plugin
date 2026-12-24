@@ -28,8 +28,6 @@ import org.jdom.output.XMLOutputter;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 
@@ -67,9 +65,9 @@ public abstract class PluginStateStore extends BuildServerAdapter {
             LOGGER.warn("Plugin state file for \"" + getPluginName() + "\" does not exist");
             return;
         }
-        try {
+        try (var reader = Files.newBufferedReader(stateFile.toPath())) {
             var builder = new SAXBuilder();
-            var document = builder.build(new FileReader(stateFile));
+            var document = builder.build(reader);
             var root = document.getRootElement();
             if (root != null) {
                 readExternal(root);
@@ -81,11 +79,11 @@ public abstract class PluginStateStore extends BuildServerAdapter {
     }
 
     protected void saveState() {
-        try {
+        try (var writer = Files.newBufferedWriter(stateFile.toPath())) {
             var root = new Element("root");
             writeExternal(root);
             var xmlWriter = new XMLOutputter(Format.getPrettyFormat());
-            xmlWriter.output(root, new FileWriter(stateFile));
+            xmlWriter.output(root, writer);
         }
         catch (Exception e) {
             LOGGER.error("Failed to write \"" + getPluginName() + "\" plugin state to the \"" + stateFile.getAbsolutePath() + "\" file: " + e, e);
